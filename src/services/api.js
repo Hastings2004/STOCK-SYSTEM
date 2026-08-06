@@ -65,4 +65,14 @@ export default {
   // Stock movements (receive / issue / transfer / adjust)
   getStockMovements: (params = {}) => api.get("/stock_movements", { params }),
   createStockMovement: (data) => api.post("/stock_movements", { stock_movement: data }),
+  approveStockMovement: (id) => api.post(`/stock_movements/${id}/approve`),
+  rejectStockMovement: (id) => api.post(`/stock_movements/${id}/reject`),
+
+  // Reports
+  getStockLevelsReport: () => api.get("/reports/stock_levels", { responseType: "blob" }),
+  getMovementHistoryReport: () => api.get("/reports/movement_history", { responseType: "blob" }),
+  getExpiredBatchesReport: () => api.get("/reports/expired_batches", { responseType: "blob" }),
+
+  // Expiry alerts
+  checkExpiryAlerts: () => api.post("/expiry_alerts/check"),
 };

@@ -1,11 +1,13 @@
 <script setup>
-import { onMounted, reactive, ref, watch } from "vue";
+import { onMounted, reactive, ref } from "vue";
 import { useProductStore } from "../stores/products";
 import { useCategoryStore } from "../stores/categories";
+import { useAuthStore } from "../stores/auth";
 
 const store = useProductStore();
 const categoryStore = useCategoryStore();
-const form = reactive({ name: "", sku: "", category_id: "", unit: "units", reorder_level: 0 });
+const auth = useAuthStore();
+const form = reactive({ name: "", sku: "", category_id: "", unit: "units", reorder_level: 0, safety_stock: 0 });
 const editingId = ref(null);
 
 onMounted(() => {
@@ -22,7 +24,7 @@ async function submit() {
     } else {
       await store.create({ ...form });
     }
-    Object.assign(form, { name: "", sku: "", category_id: "", unit: "units", reorder_level: 0 });
+    Object.assign(form, { name: "", sku: "", category_id: "", unit: "units", reorder_level: 0, safety_stock: 0 });
   } catch (e) {
     store.error = e.response?.data?.error || e.response?.data?.errors?.join(", ") || e.message;
   }
@@ -36,12 +38,13 @@ function startEdit(product) {
     category_id: product.category_id,
     unit: product.unit,
     reorder_level: product.reorder_level,
+    safety_stock: product.safety_stock || 0,
   });
 }
 
 function cancelEdit() {
   editingId.value = null;
-  Object.assign(form, { name: "", sku: "", category_id: "", unit: "units", reorder_level: 0 });
+  Object.assign(form, { name: "", sku: "", category_id: "", unit: "units", reorder_level: 0, safety_stock: 0 });
 }
 
 async function remove(product) {
@@ -86,6 +89,10 @@ async function remove(product) {
           <label class="form-label" for="prod-reorder">Reorder Level</label>
           <input id="prod-reorder" v-model.number="form.reorder_level" type="number" class="form-input" placeholder="0" />
         </div>
+        <div class="form-group flex-1">
+          <label class="form-label" for="prod-safety">Safety Stock</label>
+          <input id="prod-safety" v-model.number="form.safety_stock" type="number" class="form-input" placeholder="0" />
+        </div>
         <button type="submit" class="btn btn-primary">
           {{ editingId ? "Update" : "Add Product" }}
         </button>
@@ -110,6 +117,7 @@ async function remove(product) {
             <th>Category</th>
             <th>Total Qty</th>
             <th>Reorder Level</th>
+            <th>Safety Stock</th>
             <th>Low Stock</th>
             <th>Actions</th>
           </tr>
@@ -121,13 +129,14 @@ async function remove(product) {
             <td>{{ p.category?.name || "—" }}</td>
             <td>{{ p.total_quantity }} {{ p.unit }}</td>
             <td>{{ p.reorder_level }}</td>
+            <td>{{ p.safety_stock || 0 }}</td>
             <td>
               <span v-if="p.low_stock" class="badge badge-danger">Low</span>
               <span v-else class="badge badge-success">OK</span>
             </td>
             <td class="actions">
               <button class="btn btn-sm btn-secondary" @click="startEdit(p)">Edit</button>
-              <button class="btn btn-sm btn-danger" @click="remove(p)">Delete</button>
+              <button v-if="auth.isManager" class="btn btn-sm btn-danger" @click="remove(p)">Delete</button>
             </td>
           </tr>
         </tbody>

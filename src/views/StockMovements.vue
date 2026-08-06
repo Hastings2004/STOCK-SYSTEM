@@ -1,14 +1,15 @@
 <script setup>
 import { onMounted, reactive } from "vue";
 import { useStockStore } from "../stores/stock";
+import { useAuthStore } from "../stores/auth";
 
 const stock = useStockStore();
+const auth = useAuthStore();
 const form = reactive({
   stock_item_id: "",
   movement_type: "receipt",
   quantity: 1,
   destination_warehouse_id: "",
-  performed_by: "",
   notes: "",
 });
 
@@ -26,6 +27,15 @@ async function submit() {
   form.quantity = 1;
   form.notes = "";
 }
+
+async function approve(movement) {
+  await stock.approveMovement(movement.id);
+}
+
+async function reject(movement) {
+  if (!confirm(`Reject movement for ${movement.stock_item.product.name}?`)) return;
+  await stock.rejectMovement(movement.id);
+}
 </script>
 
 <template>
@@ -34,6 +44,8 @@ async function submit() {
       <h1>Stock Movements</h1>
       <p>Record inventory movements</p>
     </div>
+
+    <div v-if="stock.error" class="alert alert-error">{{ stock.error }}</div>
 
     <div class="card mb-3">
       <form @submit.prevent="submit" class="form-row">
@@ -67,18 +79,12 @@ async function submit() {
           <input id="mov-qty" v-model.number="form.quantity" type="number" class="form-input" placeholder="Qty" required />
         </div>
         <div class="form-group flex-1">
-          <label class="form-label" for="mov-by">Performed By</label>
-          <input id="mov-by" v-model="form.performed_by" class="form-input" placeholder="Name" />
-        </div>
-        <div class="form-group flex-1">
           <label class="form-label" for="mov-notes">Notes</label>
           <input id="mov-notes" v-model="form.notes" class="form-input" placeholder="Optional notes" />
         </div>
         <button type="submit" class="btn btn-primary">Record</button>
       </form>
     </div>
-
-    <p v-if="stock.error" class="alert alert-error">{{ stock.error }}</p>
 
     <div class="section">
       <h2 class="section-title">Movement History</h2>
@@ -90,8 +96,11 @@ async function submit() {
               <th>Product</th>
               <th>Warehouse</th>
               <th>Qty</th>
+              <th>Status</th>
               <th>By</th>
+              <th>Approved By</th>
               <th>When</th>
+              <th v-if="auth.isManager">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -105,8 +114,18 @@ async function submit() {
               <td>{{ m.stock_item.product.name }}</td>
               <td>{{ m.stock_item.warehouse.name }}</td>
               <td>{{ m.quantity }}</td>
+              <td>
+                <span v-if="m.status === 'pending'" class="badge badge-warning">Pending Approval</span>
+                <span v-else-if="m.status === 'approved'" class="badge badge-success">Approved</span>
+                <span v-else class="badge badge-danger">Rejected</span>
+              </td>
               <td>{{ m.performed_by || "—" }}</td>
+              <td>{{ m.approved_by?.name || m.approved_by?.email || "—" }}</td>
               <td class="text-muted text-sm">{{ new Date(m.created_at).toLocaleString() }}</td>
+              <td v-if="auth.isManager" class="actions">
+                <button v-if="m.status === 'pending'" class="btn btn-sm btn-success" @click="approve(m)">Approve</button>
+                <button v-if="m.status === 'pending'" class="btn btn-sm btn-danger" @click="reject(m)">Reject</button>
+              </td>
             </tr>
           </tbody>
         </table>

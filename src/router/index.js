@@ -4,6 +4,7 @@ import Products from "../views/Products.vue";
 import Categories from "../views/Categories.vue";
 import StockMovements from "../views/StockMovements.vue";
 import Warehouses from "../views/Warehouses.vue";
+import Reports from "../views/Reports.vue";
 import Login from "../views/Login.vue";
 import Register from "../views/Register.vue";
 import { useAuthStore } from "../stores/auth";
@@ -16,6 +17,7 @@ const routes = [
   { path: "/categories", name: "categories", component: Categories, meta: { title: "Categories" } },
   { path: "/movements", name: "movements", component: StockMovements, meta: { title: "Stock Movements" } },
   { path: "/warehouses", name: "warehouses", component: Warehouses, meta: { title: "Warehouses" } },
+  { path: "/reports", name: "reports", component: Reports, meta: { title: "Reports", manager_only: true } },
 ];
 
 const router = createRouter({
@@ -31,6 +33,9 @@ router.beforeEach((to) => {
     return { name: "login" };
   }
   if ((to.name === "login" || to.name === "register") && auth.isLoggedIn) {
+    return { name: "dashboard" };
+  }
+  if (to.meta.manager_only && !auth.isManager) {
     return { name: "dashboard" };
   }
 });

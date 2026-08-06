@@ -10,6 +10,9 @@ export const useAuthStore = defineStore("auth", {
 
   getters: {
     isLoggedIn: (state) => !!state.token,
+    role: (state) => state.user?.role || null,
+    isManager: (state) => ["manager", "admin"].includes(state.user?.role),
+    isAdmin: (state) => state.user?.role === "admin",
   },
 
   actions: {
@@ -37,7 +40,6 @@ export const useAuthStore = defineStore("auth", {
       }
     },
 
-    // Called on app load to check whether a stored token is still valid
     async fetchCurrentUser() {
       if (!this.token) return;
       try {

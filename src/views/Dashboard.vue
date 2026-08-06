@@ -1,9 +1,28 @@
 <script setup>
 import { onMounted } from "vue";
 import { useStockStore } from "../stores/stock";
+import { useAuthStore } from "../stores/auth";
 
 const stock = useStockStore();
+const auth = useAuthStore();
+
 onMounted(() => stock.fetchDashboard());
+
+async function exportStockLevels() {
+  await stock.fetchStockLevelsReport();
+}
+
+async function exportMovementHistory() {
+  await stock.fetchMovementHistoryReport();
+}
+
+async function exportExpiredBatches() {
+  await stock.fetchExpiredBatchesReport();
+}
+
+async function runExpiryCheck() {
+  await stock.checkExpiryAlerts();
+}
 </script>
 
 <template>
@@ -33,6 +52,22 @@ onMounted(() => stock.fetchDashboard());
       <div class="card card-stat danger">
         <span class="card-stat-label">Expired</span>
         <span class="card-stat-value">{{ stock.dashboard.expired_count }}</span>
+      </div>
+      <div v-if="auth.isManager" class="card card-stat" style="background: var(--color-warning-light);">
+        <span class="card-stat-label">Pending Approvals</span>
+        <span class="card-stat-value">{{ stock.dashboard.pending_approvals_count }}</span>
+      </div>
+    </div>
+
+    <div class="section" v-if="auth.isManager">
+      <h2 class="section-title">Reports & Alerts</h2>
+      <div class="card">
+        <div class="form-row">
+          <button class="btn btn-secondary" @click="exportStockLevels">Export Stock Levels (CSV)</button>
+          <button class="btn btn-secondary" @click="exportMovementHistory">Export Movement History (CSV)</button>
+          <button class="btn btn-secondary" @click="exportExpiredBatches">Export Expired Batches (CSV)</button>
+          <button class="btn btn-primary" @click="runExpiryCheck">Run Expiry Alert Check</button>
+        </div>
       </div>
     </div>
 
