@@ -36,21 +36,21 @@ export default {
   getDashboardSummary: () => api.get("/dashboard/summary"),
 
   // Categories
-  getCategories: () => api.get("/categories"),
+  getCategories: (params = {}) => api.get("/categories", { params }),
   getCategory: (id) => api.get(`/categories/${id}`),
   createCategory: (data) => api.post("/categories", { category: data }),
   updateCategory: (id, data) => api.put(`/categories/${id}`, { category: data }),
   deleteCategory: (id) => api.delete(`/categories/${id}`),
 
   // Warehouses
-  getWarehouses: () => api.get("/warehouses"),
+  getWarehouses: (params = {}) => api.get("/warehouses", { params }),
   getWarehouse: (id) => api.get(`/warehouses/${id}`),
   createWarehouse: (data) => api.post("/warehouses", { warehouse: data }),
   updateWarehouse: (id, data) => api.put(`/warehouses/${id}`, { warehouse: data }),
   deleteWarehouse: (id) => api.delete(`/warehouses/${id}`),
 
   // Products
-  getProducts: () => api.get("/products"),
+  getProducts: (params = {}) => api.get("/products", { params }),
   getProduct: (id) => api.get(`/products/${id}`),
   getLowStockProducts: () => api.get("/products/low_stock"),
   createProduct: (data) => api.post("/products", { product: data }),
@@ -72,6 +72,12 @@ export default {
   getStockLevelsReport: () => api.get("/reports/stock_levels", { responseType: "blob" }),
   getMovementHistoryReport: () => api.get("/reports/movement_history", { responseType: "blob" }),
   getExpiredBatchesReport: () => api.get("/reports/expired_batches", { responseType: "blob" }),
+
+  // Approval thresholds
+  getApprovalThresholds: (params = {}) => api.get("/approval_thresholds", { params }),
+  createApprovalThreshold: (data) => api.post("/approval_thresholds", { approval_threshold: data }),
+  updateApprovalThreshold: (id, data) => api.put(`/approval_thresholds/${id}`, { approval_threshold: data }),
+  deleteApprovalThreshold: (id) => api.delete(`/approval_thresholds/${id}`),
 
   // Expiry alerts
   checkExpiryAlerts: () => api.post("/expiry_alerts/check"),

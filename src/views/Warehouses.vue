@@ -1,12 +1,17 @@
 <script setup>
 import { onMounted, reactive, ref } from "vue";
 import { useStockStore } from "../stores/stock";
+import Pagination from "../components/Pagination.vue";
 
 const stock = useStockStore();
 const form = reactive({ name: "", location: "", facility_type: "" });
 const editingId = ref(null);
 
 onMounted(() => stock.fetchWarehouses());
+
+async function goToPage(page) {
+  await stock.fetchWarehouses(page, stock.warehousePer);
+}
 
 async function submit() {
   stock.error = null;
@@ -105,6 +110,14 @@ async function remove(warehouse) {
         </tbody>
       </table>
     </div>
+
+    <Pagination
+      :page="stock.warehousePage"
+      :total-pages="stock.warehouseTotalPages"
+      :total="stock.warehouseTotal"
+      :per="stock.warehousePer"
+      @page-change="goToPage"
+    />
   </div>
 </template>
 

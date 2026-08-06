@@ -5,6 +5,7 @@ import Categories from "../views/Categories.vue";
 import StockMovements from "../views/StockMovements.vue";
 import Warehouses from "../views/Warehouses.vue";
 import Reports from "../views/Reports.vue";
+import ApprovalThresholds from "../views/ApprovalThresholds.vue";
 import Login from "../views/Login.vue";
 import Register from "../views/Register.vue";
 import { useAuthStore } from "../stores/auth";
@@ -18,6 +19,7 @@ const routes = [
   { path: "/movements", name: "movements", component: StockMovements, meta: { title: "Stock Movements" } },
   { path: "/warehouses", name: "warehouses", component: Warehouses, meta: { title: "Warehouses" } },
   { path: "/reports", name: "reports", component: Reports, meta: { title: "Reports", manager_only: true } },
+  { path: "/approval-thresholds", name: "approval_thresholds", component: ApprovalThresholds, meta: { title: "Approval Thresholds", manager_only: true } },
 ];
 
 const router = createRouter({

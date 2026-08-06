@@ -1,12 +1,17 @@
 <script setup>
 import { onMounted, reactive, ref } from "vue";
 import { useCategoryStore } from "../stores/categories";
+import Pagination from "../components/Pagination.vue";
 
 const store = useCategoryStore();
 const form = reactive({ name: "", description: "" });
 const editingId = ref(null);
 
 onMounted(() => store.fetchAll());
+
+async function goToPage(page) {
+  await store.fetchAll(page, store.per);
+}
 
 async function submit() {
   store.error = null;
@@ -96,6 +101,14 @@ async function remove(category) {
         </tbody>
       </table>
     </div>
+
+    <Pagination
+      :page="store.page"
+      :total-pages="store.totalPages"
+      :total="store.total"
+      :per="store.per"
+      @page-change="goToPage"
+    />
   </div>
 </template>
 

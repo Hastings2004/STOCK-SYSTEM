@@ -3,6 +3,7 @@ import { onMounted, reactive, ref } from "vue";
 import { useProductStore } from "../stores/products";
 import { useCategoryStore } from "../stores/categories";
 import { useAuthStore } from "../stores/auth";
+import Pagination from "../components/Pagination.vue";
 
 const store = useProductStore();
 const categoryStore = useCategoryStore();
@@ -14,6 +15,10 @@ onMounted(() => {
   store.fetchAll();
   categoryStore.fetchAll();
 });
+
+async function goToPage(page) {
+  await store.fetchAll(page, store.per);
+}
 
 async function submit() {
   store.error = null;
@@ -142,6 +147,14 @@ async function remove(product) {
         </tbody>
       </table>
     </div>
+
+    <Pagination
+      :page="store.page"
+      :total-pages="store.totalPages"
+      :total="store.total"
+      :per="store.per"
+      @page-change="goToPage"
+    />
   </div>
 </template>
 

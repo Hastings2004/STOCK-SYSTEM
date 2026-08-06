@@ -2,6 +2,7 @@
 import { onMounted, reactive } from "vue";
 import { useStockStore } from "../stores/stock";
 import { useAuthStore } from "../stores/auth";
+import Pagination from "../components/Pagination.vue";
 
 const stock = useStockStore();
 const auth = useAuthStore();
@@ -18,6 +19,10 @@ onMounted(() => {
   stock.fetchWarehouses();
   stock.fetchMovements();
 });
+
+async function goToPage(page) {
+  await stock.fetchMovements({ page, per: stock.movementPer });
+}
 
 async function submit() {
   const payload = { ...form };
@@ -131,6 +136,14 @@ async function reject(movement) {
         </table>
       </div>
     </div>
+
+    <Pagination
+      :page="stock.movementPage"
+      :total-pages="stock.movementTotalPages"
+      :total="stock.movementTotal"
+      :per="stock.movementPer"
+      @page-change="goToPage"
+    />
   </div>
 </template>
 
